@@ -1,0 +1,22 @@
+{
+  "name": "former-fusion",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "placeholder": "node scripts/placeholder.mjs",
+    "sync": "node --env-file-if-exists=.env scripts/sync.mjs",
+    "test": "node --test scripts/"
+  },
+  "dependencies": {
+    "astro": "^7.5.1",
+    "google-auth-library": "^11.4.0",
+    "sharp": "^0.35.6"
+  }
+}

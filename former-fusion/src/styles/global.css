@@ -1,0 +1,48 @@
+:root {
+	--wall: #e9ecea;
+	--ink: #18211f;
+	--muted: #55615d;
+	--accent: #b9301c;
+	--gutter: clamp(1rem, 4vw, 3rem);
+	color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--wall);
+	color: var(--ink);
+	font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic Medium', 'Yu Gothic', Meiryo, sans-serif;
+	line-height: 1.8;
+	overflow-wrap: anywhere;
+}
+
+h1,
+p {
+	margin: 0;
+}
+
+img {
+	display: block;
+}
+
+a {
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* 一覧の写真が、そのまま詳細の位置まで広がる(対応ブラウザのみ) */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}

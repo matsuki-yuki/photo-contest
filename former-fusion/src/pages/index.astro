@@ -1,0 +1,142 @@
+---
+import { site } from '../config';
+import Layout from '../layouts/Layout.astro';
+import { photoHref, photos, thumbSrc } from '../lib/photos';
+---
+
+<Layout>
+	<header>
+		<div>
+			<h1>{site.title}</h1>
+			<p>{photos.length}点の応募作品</p>
+		</div>
+		{
+			site.voteFormUrl ? (
+				<a class="vote" href={site.voteFormUrl} target="_blank" rel="noopener noreferrer">
+					投票する
+				</a>
+			) : (
+				<p>投票フォームは準備中です</p>
+			)
+		}
+	</header>
+
+	<main>
+		{
+			photos.length === 0 ? (
+				<p>まだ写真がありません。公開までお待ちください。</p>
+			) : (
+				<ul>
+					{photos.map((photo, index) => (
+						<li style={`--ratio: ${(photo.width / photo.height).toFixed(4)}`}>
+							<a href={photoHref(photo)}>
+								<img
+									src={thumbSrc(photo)}
+									alt=""
+									width={photo.width}
+									height={photo.height}
+									loading={index < 6 ? 'eager' : 'lazy'}
+									style={`view-transition-name: photo-${photo.id}`}
+								/>
+								<span>{photo.title}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</main>
+</Layout>
+
+<style>
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 1.25rem 2rem;
+		padding: clamp(2rem, 6vw, 4.5rem) var(--gutter) clamp(1.5rem, 4vw, 2.75rem);
+	}
+
+	h1 {
+		font-size: clamp(2rem, 6vw, 4rem);
+		font-weight: 700;
+		line-height: 1.2;
+	}
+
+	header p {
+		margin-top: 0.5rem;
+		color: var(--muted);
+	}
+
+	.vote {
+		padding: 0.7rem 1.75rem;
+		background: var(--accent);
+		color: #fff;
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.vote:hover {
+		background: #96240f;
+	}
+
+	main {
+		padding: 0 var(--gutter);
+	}
+
+	/* 写真を切り抜かず、縦横比に応じた幅で各行の高さを揃える */
+	ul {
+		--row: 150px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.25rem 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row));
+	}
+
+	/* 最後の行だけが大きく引き伸ばされるのを防ぐ */
+	ul::after {
+		content: '';
+		flex: 1000 1 0;
+	}
+
+	li a {
+		display: block;
+		text-decoration: none;
+	}
+
+	li img {
+		width: 100%;
+		height: auto;
+		transition: filter 0.2s;
+	}
+
+	li a:hover img {
+		filter: brightness(1.08);
+	}
+
+	li span {
+		display: block;
+		margin-top: 0.4rem;
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	li a:hover span {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	@media (min-width: 48rem) {
+		ul {
+			--row: 230px;
+			gap: 2rem 1.25rem;
+		}
+	}
+</style>

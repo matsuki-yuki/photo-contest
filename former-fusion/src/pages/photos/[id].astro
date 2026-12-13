@@ -1,0 +1,142 @@
+---
+import { site } from '../../config';
+import Layout from '../../layouts/Layout.astro';
+import { largeSrc, photoHref, photos, type Photo } from '../../lib/photos';
+
+export function getStaticPaths() {
+	return photos.map((photo, index) => ({
+		params: { id: photo.id },
+		props: { photo, position: index + 1, prev: photos[index - 1], next: photos[index + 1] },
+	}));
+}
+
+interface Props {
+	photo: Photo;
+	position: number;
+	prev?: Photo;
+	next?: Photo;
+}
+
+const { photo, position, prev, next } = Astro.props;
+---
+
+<Layout title={photo.title}>
+	<header>
+		<a href="/">{site.title}の一覧へ</a>
+		<span>{position} / {photos.length}</span>
+	</header>
+
+	<main>
+		<img
+			src={largeSrc(photo)}
+			alt={photo.title}
+			width={photo.width}
+			height={photo.height}
+			style={`--ratio: ${(photo.width / photo.height).toFixed(4)}; view-transition-name: photo-${photo.id}`}
+		/>
+		<div class="caption">
+			<h1>{photo.title}</h1>
+			<p>{photo.description}</p>
+		</div>
+	</main>
+
+	<nav aria-label="前後の写真">
+		{
+			prev && (
+				<a class="prev" href={photoHref(prev)} rel="prev">
+					<small>← 前の写真</small>
+					{prev.title}
+				</a>
+			)
+		}
+		{
+			next && (
+				<a class="next" href={photoHref(next)} rel="next">
+					<small>次の写真 →</small>
+					{next.title}
+				</a>
+			)
+		}
+	</nav>
+</Layout>
+
+<script>
+	// 左右の矢印キーで前後の写真へ移動する
+	document.addEventListener('keydown', (event) => {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		const rels: Record<string, string> = { ArrowLeft: 'prev', ArrowRight: 'next' };
+		const rel = rels[event.key];
+		if (rel) document.querySelector<HTMLAnchorElement>(`nav a[rel="${rel}"]`)?.click();
+	});
+</script>
+
+<style>
+	header {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1rem var(--gutter);
+		font-size: 0.875rem;
+	}
+
+	header a {
+		text-underline-offset: 0.25em;
+	}
+
+	header span {
+		flex: none;
+		color: var(--muted);
+	}
+
+	/* 縦長の写真も画面の高さに収める */
+	main img {
+		width: min(100%, 80svh * var(--ratio));
+		height: auto;
+		margin: 0 auto;
+	}
+
+	.caption {
+		max-width: 42rem;
+		margin: 0 auto;
+		padding: 2rem var(--gutter) 3rem;
+	}
+
+	h1 {
+		margin-bottom: 0.75rem;
+		font-size: clamp(1.5rem, 4vw, 2.25rem);
+		line-height: 1.4;
+	}
+
+	/* シートのセル内の改行をそのまま表示する */
+	.caption p {
+		white-space: pre-line;
+	}
+
+	nav {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+		margin: 0 var(--gutter);
+		padding-top: 1.25rem;
+		border-top: 1px solid #b9c1bd;
+	}
+
+	nav a {
+		text-decoration: none;
+	}
+
+	nav a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	nav small {
+		display: block;
+		color: var(--muted);
+	}
+
+	.next {
+		grid-column: 2;
+		text-align: right;
+	}
+</style>
