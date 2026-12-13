@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+credentials.json
+.env
+public/photos/
+src/data/photos.json
