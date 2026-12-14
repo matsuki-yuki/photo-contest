@@ -1,11 +1,65 @@
-<html lang="ja">
-	<head>
-		<meta charset="utf-8" />
-		<title>写真コンテスト</title>
-	</head>
-	<body>
-		<h1>写真コンテスト</h1>
-		<img src="/photo.jpg" alt="test" width="400" />
-		<p> 写真のタイトル</p>
-	</body>
-</html>
+---
+import Layout from '../layouts/Layout.astro';
+import { photos } from '../lib/photos';
+const formUrl = import.meta.env.PUBLIC_FORM_URL;
+---
+
+<Layout title="写真コンテスト">
+	<section class="hero">
+		<img class="banner" src="/images/banner.webp" alt="System Engineering Team" />
+		<h1>シス研 写真コンテスト</h1>
+		<p class="lead">全 <strong>{photos.length}</strong> 作品。お気に入りを見つけて投票しよう!</p>
+		{formUrl && <a href={formUrl} class="vote big" target="_blank" rel="noopener">投票フォームへ</a>}
+	</section>
+
+	{photos.length === 0 && <p class="empty">まだ写真がありません。</p>}
+	<ul class="grid">
+		{photos.map((p, i) => (
+			<li>
+				<a href={`/photos/${p.id}/`}>
+					<div class="thumb">
+						<img src={`/photos/${p.id}-thumb.webp`} alt={p.title} loading="lazy" />
+						<span class="no">{i + 1}</span>
+					</div>
+					<span class="title">{p.title}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+</Layout>
+
+<style>
+	.hero { text-align: center; margin-bottom: 2.5rem; }
+	.banner { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto 0.5rem; }
+	h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; letter-spacing: 0.08em; }
+	.lead { margin: 0.3rem 0 1.2rem; font-weight: 700; }
+	.lead strong { font-size: 1.4em; color: var(--sky); }
+	.big { padding: 0.8rem 2.2rem; font-size: 1.1rem; }
+	.empty { text-align: center; }
+
+	.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.grid a {
+		display: block; height: 100%; padding: 0.6rem 0.6rem 0.8rem; text-decoration: none;
+		background: #fff; border-radius: 18px; border: 2px solid var(--sky-light);
+		box-shadow: 0 6px 0 var(--sky-light);
+		transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+	}
+	.grid a:hover { transform: translateY(-4px) rotate(-0.6deg); border-color: var(--sky); box-shadow: 0 10px 0 var(--sky); }
+	.grid li:nth-child(even) a:hover { transform: translateY(-4px) rotate(0.6deg); }
+	.thumb { position: relative; }
+	.thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--sky-light); }
+	.no {
+		position: absolute; top: -0.5rem; left: -0.5rem;
+		width: 2.4rem; height: 2.4rem; border-radius: 50%;
+		display: grid; place-items: center;
+		background: var(--sky); color: #fff; font-weight: 900; font-size: 1.05rem;
+		border: 3px solid #fff; box-shadow: 0 2px 6px #12355b33;
+	}
+	.title { display: block; margin-top: 0.6rem; padding: 0 0.3rem; font-weight: 800; line-height: 1.5; }
+
+	@media (max-width: 800px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; } }
+	@media (max-width: 500px) {
+		.grid { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+		.hero { margin-bottom: 1.8rem; }
+	}
+</style>

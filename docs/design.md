@@ -67,3 +67,9 @@ Drive の画像は直接埋め込まず、ビルド時にダウンロードし�
 
 ## 未決事項
 なし(実装に進める状態)
+
+## 現在の実装(2026-12-14 変更)
+Drive / Sheets との連携は後回しにし、ローカルのファイルから読む。上記の Drive・サービスアカウントに関する記述は、将来連携する場合の案。
+- 写真の原本と `photos.csv` を `photo/` に置く(Git には入れない)
+- CSV の列: `file, title, description, author, order, publish`(`file` は `photo/` 内のファイル名)
+- `npm run sync` → `npm run dev` で確認 → `npm run deploy` で公開

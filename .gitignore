@@ -27,3 +27,12 @@ credentials.json
 .env
 public/photos/
 src/data/photos.json
+
+# 応募写真の原本と生成物
+input/
+public/photos/
+src/data/photos.json
+test.jpg
+credentials*.json
+photo/
+*回答*.csv

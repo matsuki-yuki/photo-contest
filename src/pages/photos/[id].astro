@@ -1,0 +1,95 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { photos } from '../../lib/photos';
+
+export function getStaticPaths() {
+	return photos.map((photo, i) => ({
+		params: { id: photo.id },
+		props: { photo, number: i + 1, total: photos.length, prev: photos[i - 1], next: photos[i + 1] },
+	}));
+}
+
+const { photo, number, total, prev, next } = Astro.props;
+---
+
+<Layout title={`${photo.title} | 写真コンテスト`}>
+	<article>
+		<div class="heading">
+			<span class="no">No.{number}<small> / {total}</small></span>
+			<h1>{photo.title}</h1>
+		</div>
+		<div class="stage">
+			{prev ? <a class="arrow prev" href={`/photos/${prev.id}/`} aria-label="前の作品">‹</a> : <span class="arrow ghost" />}
+			<div class="frame">
+				<img src={`/photos/${photo.id}.webp`} alt={photo.title} width={photo.width} height={photo.height} />
+			</div>
+			{next ? <a class="arrow next" href={`/photos/${next.id}/`} aria-label="次の作品">›</a> : <span class="arrow ghost" />}
+		</div>
+		{photo.description && <p class="desc">{photo.description}</p>}
+	</article>
+	<nav>
+		<a href="/"><img src="/images/pixel.gif" alt="" width="40" height="40" />一覧へもどる</a>
+	</nav>
+</Layout>
+
+<style>
+	.heading { text-align: center; margin-bottom: 1rem; }
+	.no {
+		display: inline-block; padding: 0.1rem 0.9rem; border-radius: 999px;
+		background: var(--sky); color: #fff; font-weight: 900; letter-spacing: 0.05em;
+	}
+	.no small { opacity: 0.8; font-weight: 700; }
+	h1 { text-wrap: balance; font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 900; margin: 0.4rem 0 0; }
+
+	/* 矢印は写真の左右に固定。写真が変わっても位置が動かない */
+	.stage { display: grid; grid-template-columns: 3.4rem 1fr 3.4rem; align-items: center; gap: 1rem; }
+	.frame {
+		height: 70vh; display: flex; align-items: center; justify-content: center;
+	}
+	.frame img {
+		width: auto; height: auto; max-width: 100%; max-height: 100%;
+		padding: 0.6rem; background: #fff; border-radius: 18px;
+		border: 2px solid var(--sky-light); box-shadow: 0 8px 0 var(--sky-light);
+	}
+	.arrow {
+		width: 3.4rem; height: 3.4rem; border-radius: 50%;
+		display: flex; align-items: center; justify-content: center; padding-bottom: 0.3rem;
+		background: var(--sky); color: #fff; font-size: 2.4rem; font-weight: 900; line-height: 1; text-decoration: none;
+		border: 3px solid #fff; box-shadow: 0 4px 0 var(--navy);
+		transition: transform 0.1s, box-shadow 0.1s;
+	}
+	a.arrow:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--navy); }
+	.ghost { visibility: hidden; }
+
+	.desc {
+		position: relative; white-space: pre-wrap; max-width: 40rem; margin: 2rem auto 0; padding: 1rem 1.4rem;
+		background: #fff; border-radius: 16px; border: 2px solid var(--sky);
+	}
+	/* 吹き出しのしっぽ */
+	.desc::before {
+		content: ''; position: absolute; top: -10px; left: 50%; width: 16px; height: 16px;
+		background: #fff; border-left: 2px solid var(--sky); border-top: 2px solid var(--sky);
+		transform: translateX(-50%) rotate(45deg);
+	}
+
+	nav { margin-top: 2rem; text-align: center; }
+	nav a {
+		display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1.4rem 0.4rem 0.6rem;
+		background: #fff; border: 2px solid var(--navy); border-radius: 999px; font-weight: 800; text-decoration: none;
+		box-shadow: 0 4px 0 var(--navy);
+	}
+	nav a:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--navy); }
+	nav img { image-rendering: pixelated; }
+
+	@media (max-width: 600px) {
+		/* スマホは写真を画面いっぱいにして、矢印は写真の上に重ねる */
+		.stage { position: relative; display: block; margin: 0 -0.75rem; }
+		.frame { height: auto; min-height: 14rem; }
+		.frame img { max-height: 70vh; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+		.arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 2.75rem; height: 2.75rem; font-size: 2rem; }
+		a.arrow:hover { transform: translateY(-50%); }
+		.prev { left: 0.4rem; }
+		.next { right: 0.4rem; }
+		.desc { margin-top: 1.4rem; }
+	}
+</style>
